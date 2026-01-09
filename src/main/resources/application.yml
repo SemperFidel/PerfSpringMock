@@ -1,0 +1,7 @@
+spring:
+  application:
+    name: NewMockProject
+
+server:
+  port: 8082
+
