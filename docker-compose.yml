@@ -1,0 +1,9 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: spring-mock
+    restart: unless-stopped
+    ports:
+      - "8082:8082"
