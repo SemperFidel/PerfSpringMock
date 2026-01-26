@@ -1,42 +1,70 @@
 pipeline {
     agent any
 
-    environment{
-        IMAGE_NAME = "spring-mock"
-        IMAGE_TAG = "latest"
+    environment {
+        APP_NAME = "spring-mock"
+        COMPOSE_FILE = "docker-compose.yml"
     }
 
-    stages{
+    options {
+        timestamps()
+        disableConcurrentBuilds()
+    }
 
-        stage('Checkout'){
-            steps{
-                git branch: 'main',
-                    url: 'https://github.com/SemperFidel/PerfSpringMock.git'
-            }
-        }
+    stages {
 
-        stage('Build Docker Image') {
+        stage('Checkout') {
             steps {
-                sh "docker build -t ${IMAGE_NAME}:${IMAGE_TAG} ."
+                checkout scm
             }
         }
 
-        stage('Deploy Docker'){
+        stage('Build JAR') {
             steps {
                 sh '''
-                docker-compose down
-                docker-compose up -d
+                  mvn clean package -DskipTests
+                '''
+            }
+        }
+
+        stage('Build & Deploy (Docker Compose)') {
+            steps {
+                sh '''
+                  docker-compose down
+                  docker-compose build
+                  docker-compose up -d
+                '''
+            }
+        }
+
+        stage('Health Check') {
+            steps {
+                sh '''
+                  echo "Waiting for application..."
+                  for i in {1..10}; do
+                    if curl -f http://localhost:8082/actuator/health; then
+                      echo "Application is healthy"
+                      exit 0
+                    fi
+                    sleep 5
+                  done
+                  echo "Health check failed"
+                  exit 1
                 '''
             }
         }
     }
 
-    post{
+    post {
         success {
-            echo  'Deployed via Docker Compose'
+            echo "Deployment successful"
         }
         failure {
-            echo 'Deployment failed'
+            echo "Deployment failed"
+            sh 'docker-compose logs'
+        }
+        always {
+            sh 'docker image prune -f'
         }
     }
 }
