@@ -1,8 +1,10 @@
 FROM maven:3.9.12-eclipse-temurin-21 AS maven-builder
 
-WORKDIR usr/src/maven
+WORKDIR /app
 
-COPY . .
+COPY pom.xml .
+COPY src ./src
+
 RUN mvn clean package -Dskiptests
 
 FROM eclipse-temurin:21-jre
