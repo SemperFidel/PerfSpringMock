@@ -1,25 +1,15 @@
 pipeline {
     agent any
-
-    options {
-        timestamps()
-        disableConcurrentBuilds()
-    }
-
     stages {
-
         stage('Checkout') {
-            steps {
-                checkout scm
-            }
+            steps { checkout scm }
         }
 
-        stage('Build & Deploy (Docker Compose)') {
+        stage('Build & Deploy App') {
             steps {
                 sh '''
-                  docker compose down
-                  docker compose build
-                  docker compose up -d
+                  docker compose -f docker-compose.yml build spring-mock
+                  docker compose -f docker-compose.yml up -d spring-mock
                 '''
             }
         }
@@ -27,7 +17,6 @@ pipeline {
         stage('Health Check') {
             steps {
                 sh '''
-                  echo "Waiting for application..."
                   for i in {1..10}; do
                     if curl -f http://localhost:8082/actuator/health; then
                       echo "Application is healthy"
@@ -43,10 +32,10 @@ pipeline {
 
     post {
         failure {
-            sh 'docker-compose logs'
+            sh 'docker compose -f docker-compose.yml logs spring-mock'
         }
         always {
-            sh 'docker image prune -f'
+            sh 'docker image prune -f || true'
         }
     }
 }
