@@ -1,11 +1,6 @@
 pipeline {
     agent any
 
-    environment {
-        APP_NAME = "spring-mock"
-        COMPOSE_FILE = "docker-compose.yml"
-    }
-
     options {
         timestamps()
         disableConcurrentBuilds()
@@ -16,14 +11,6 @@ pipeline {
         stage('Checkout') {
             steps {
                 checkout scm
-            }
-        }
-
-        stage('Build JAR') {
-            steps {
-                sh '''
-                  mvn clean package -DskipTests
-                '''
             }
         }
 
@@ -48,7 +35,6 @@ pipeline {
                     fi
                     sleep 5
                   done
-                  echo "Health check failed"
                   exit 1
                 '''
             }
@@ -56,11 +42,7 @@ pipeline {
     }
 
     post {
-        success {
-            echo "Deployment successful"
-        }
         failure {
-            echo "Deployment failed"
             sh 'docker-compose logs'
         }
         always {
