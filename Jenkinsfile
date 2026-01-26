@@ -1,7 +1,7 @@
 pipeline {
     agent any
 
-    enviroment{
+    environment{
         IMAGE_NAME = "spring-mock"
         IMAGE_TAG = "latest"
     }
@@ -35,14 +35,14 @@ pipeline {
                 '''
             }
         }
+    }
 
-        post{
-            success {
-                echo  'Deployed via Docker Compose'
-            }
-            failure {
-                echo 'Deployment failed'
-            }
+    post{
+        success {
+            echo  'Deployed via Docker Compose'
+        }
+        failure {
+            echo 'Deployment failed'
         }
     }
 }
