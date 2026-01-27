@@ -1,5 +1,5 @@
 services:
-  app:
+  spring-mock:
     image: spring-mock:latest
     build:
       context: .
