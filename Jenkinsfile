@@ -21,7 +21,7 @@ pipeline {
                     def imageTag = "spring-mock:${env.BUILD_NUMBER}"
                     sh """
                         docker compose -f docker-compose.yml build spring-mock
-                        docker tag spring-mock:latest ${imageTag}
+                        docker tag spring-mock:${imageTag}
                         docker compose -f docker-compose.yml up -d
                     """
                 }
