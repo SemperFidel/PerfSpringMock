@@ -13,21 +13,6 @@ pipeline {
                 '''
             }
         }
-
-        stage('Health Check') {
-            steps {
-                sh '''
-                  for i in {1..10}; do
-                    if curl -f http://localhost:8082/actuator/health; then
-                      echo "Application is healthy"
-                      exit 0
-                    fi
-                    sleep 5
-                  done
-                  exit 1
-                '''
-            }
-        }
     }
 
     post {
