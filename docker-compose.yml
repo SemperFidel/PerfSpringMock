@@ -1,6 +1,6 @@
 services:
   spring-mock:
-    image: spring-mock:latest
+    image: spring-mock:${BUILD_NUMBER}
     build:
       context: .
       dockerfile: Dockerfile

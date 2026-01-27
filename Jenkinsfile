@@ -5,12 +5,26 @@ pipeline {
             steps { checkout scm }
         }
 
+        stage('Cleanup Old Containers & Images') {
+            steps {
+                sh """
+                docker ps -a --filter "name=spring-mock" --format "{{.ID}}" | xargs -r docker rm -f
+
+                docker images --filter=reference='spring-mock:*' --format "{{.Repository}}:{{.Tag}}" | grep -v ${env.BUILD_NUMBER} | xargs -r docker rmi -f
+                """
+            }
+        }
+
         stage('Build & Deploy App') {
             steps {
-                sh '''
-                  docker compose -f docker-compose.yml build spring-mock
-                  docker compose -f docker-compose.yml up -d spring-mock
-                '''
+                script {
+                    def imageTag = "spring-mock:${env.BUILD_NUMBER}"
+                    sh """
+                        docker compose -f docker-compose.yml build spring-mock
+                        docker tag spring-mock:latest ${imageTag}
+                        docker compose -f docker-compose.yml up -d
+                    """
+                }
             }
         }
     }
